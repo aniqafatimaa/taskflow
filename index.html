@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Your Fun To-Do App</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Toggle Menu Button for Mobile -->
+        <button class="menu-toggle" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Toggle Detail Panel Button (shows when collapsed) -->
+        <button class="detail-panel-toggle" id="detail-panel-toggle-btn" onclick="toggleDetailPanel()">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+
+        <!-- Left Sidebar Menu -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-and-menu">
+                    <button class="sidebar-menu-toggle" onclick="toggleSidebar()" title="Toggle menu">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="logo">
+                        <i class="fas fa-tasks"></i>
+                        <h1>TaskFlow</h1>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="menu">
+                <button class="menu-item active" data-view="today">
+                    <i class="fas fa-sun"></i> Today's Tasks
+                </button>
+                <button class="menu-item" data-view="expired">
+                    <i class="fas fa-clock"></i> Expired Tasks
+                </button>
+                <button class="menu-item" data-view="upcoming">
+                    <i class="fas fa-calendar-alt"></i> Upcoming Tasks
+                </button>
+                <button class="menu-item" data-view="anytime">
+                    <i class="fas fa-infinity"></i> Anytime
+                </button>
+                <button class="menu-item" data-view="calendar">
+                    <i class="fas fa-calendar"></i> Calendar
+                </button>
+                <button class="menu-item" data-view="sticky-wall">
+                    <i class="fas fa-sticky-note"></i> Sticky Wall
+                </button>
+            </nav>
+
+            <div class="user-lists">
+                <h3>My Lists</h3>
+                <div class="list-container">
+                    <button class="list-item active" data-list="all">
+                        <span class="list-color" style="background: #000;"></span>
+                        All Tasks
+                    </button>
+                    <button class="list-item" data-list="personal">
+                        <span class="list-color" style="background: #FF6B9D;"></span>
+                        Personal
+                    </button>
+                    <button class="list-item" data-list="work">
+                        <span class="list-color" style="background: #4A90E2;"></span>
+                        Work
+                    </button>
+                    <button class="list-item" data-list="shopping">
+                        <span class="list-color" style="background: #F5A623;"></span>
+                        Shopping
+                    </button>
+                </div>
+                <button class="add-list-btn" onclick="openAddListModal()">
+                    <i class="fas fa-plus"></i> New List
+                </button>
+            </div>
+        </aside>
+
+        <!-- Middle Section - Tasks View -->
+        <main class="main-content">
+            <div class="tasks-section">
+                <div class="section-header">
+                    <h2 id="section-title">Today's Tasks</h2>
+                    <button class="add-task-btn" onclick="openAddTaskModal()">
+                        <i class="fas fa-plus-circle"></i> Add Task
+                    </button>
+                </div>
+
+                <div class="tasks-list" id="tasks-list">
+                    <!-- Tasks will be dynamically added here -->
+                </div>
+
+                <div class="empty-state" id="empty-state">
+                    <i class="fas fa-inbox"></i>
+                    <p>No tasks yet! Click "Add Task" to get started 🚀</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Section - Task Detail View -->
+        <aside class="task-detail" id="task-detail">
+            <div class="detail-header-top">
+                <button class="detail-close-btn" onclick="toggleDetailPanel()" title="Close panel">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+            <div class="detail-content" id="detail-content">
+                <div class="no-selection">
+                    <i class="fas fa-hand-point-left"></i>
+                    <p>Select a task to see details</p>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Calendar Modal -->
+    <div id="calendar-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Calendar</h2>
+                <button class="close-modal" onclick="closeModal('calendar-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="calendar-container" id="calendar-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div id="add-task-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Task</h2>
+                <button class="close-modal" onclick="closeModal('add-task-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="task-form" onsubmit="saveTask(event)">
+                    <div class="form-group">
+                        <label for="task-title">Task Title *</label>
+                        <input type="text" id="task-title" required placeholder="What do you need to do?">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="task-description">Description</label>
+                        <textarea id="task-description" placeholder="Add more details..."></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="task-category">Category *</label>
+                            <select id="task-category" required>
+                                <option value="">Select a list</option>
+                                <option value="personal">Personal</option>
+                                <option value="work">Work</option>
+                                <option value="shopping">Shopping</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="task-type">Task Type *</label>
+                            <select id="task-type" required onchange="updateDateField()">
+                                <option value="">Select type</option>
+                                <option value="today">Today</option>
+                                <option value="upcoming">Upcoming</option>
+                                <option value="anytime">Anytime</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="task-date">Due Date</label>
+                            <input type="date" id="task-date">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="task-priority">Priority</label>
+                            <select id="task-priority">
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="task-link">Reference Link (Optional)</label>
+                        <input type="url" id="task-link" placeholder="https://example.com">
+                    </div>
+
+                    <div class="form-group form-checkbox">
+                        <div class="checkbox-wrapper">
+                            <input type="checkbox" id="task-reminder" checked>
+                            <label for="task-reminder">Enable Reminder</label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Create Task</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add List Modal -->
+    <div id="add-list-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New List</h2>
+                <button class="close-modal" onclick="closeModal('add-list-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="list-form" onsubmit="saveList(event)">
+                    <div class="form-group">
+                        <label for="list-name">List Name *</label>
+                        <input type="text" id="list-name" required placeholder="e.g., Projects, Goals">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="list-color">Choose Color</label>
+                        <div class="color-picker">
+                            <input type="radio" name="list-color" value="#FF6B9D" id="color-pink">
+                            <label for="color-pink" style="background: #FF6B9D;"></label>
+                            <input type="radio" name="list-color" value="#4A90E2" id="color-blue">
+                            <label for="color-blue" style="background: #4A90E2;"></label>
+                            <input type="radio" name="list-color" value="#F5A623" id="color-orange">
+                            <label for="color-orange" style="background: #F5A623;"></label>
+                            <input type="radio" name="list-color" value="#50E3C2" id="color-green">
+                            <label for="color-green" style="background: #50E3C2;"></label>
+                            <input type="radio" name="list-color" value="#B8E986" id="color-lime">
+                            <label for="color-lime" style="background: #B8E986;"></label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Create List</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sticky Wall Modal -->
+    <div id="sticky-wall-modal" class="modal full-screen">
+        <div class="modal-content sticky-wall-content">
+            <div class="modal-header">
+                <h2>Sticky Wall - Your Inspiration Board 🎨</h2>
+                <button class="close-modal" onclick="closeModal('sticky-wall-modal')">&times;</button>
+            </div>
+            <div class="sticky-toolbar">
+                <button class="add-sticky-btn" onclick="openStickyNoteForm()">
+                    <i class="fas fa-plus-circle"></i> Add New Note
+                </button>
+                <span class="sticky-counter">Notes: <span id="note-count">0</span></span>
+            </div>
+            <div class="modal-body sticky-wall" id="sticky-wall">
+                <!-- Sticky notes will be added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Sticky Note Form Modal -->
+    <div id="sticky-note-form-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create Sticky Note</h2>
+                <button class="close-modal" onclick="closeModal('sticky-note-form-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="sticky-form" onsubmit="saveStickyNote(event)">
+                    <div class="form-group">
+                        <label for="sticky-text">Note Content *</label>
+                        <textarea id="sticky-text" required placeholder="Write your note here..." style="min-height: 120px;"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Choose Color</label>
+                        <div class="color-picker">
+                            <input type="radio" name="sticky-color" value="" id="color-yellow" checked>
+                            <label for="color-yellow" style="background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);"></label>
+                            <input type="radio" name="sticky-color" value="pink" id="color-sticky-pink">
+                            <label for="color-sticky-pink" style="background: linear-gradient(135deg, #ff6b9d 0%, #ff85b3 100%);"></label>
+                            <input type="radio" name="sticky-color" value="blue" id="color-sticky-blue">
+                            <label for="color-sticky-blue" style="background: linear-gradient(135deg, #4a90e2 0%, #6cb4ee 100%);"></label>
+                            <input type="radio" name="sticky-color" value="green" id="color-sticky-green">
+                            <label for="color-sticky-green" style="background: linear-gradient(135deg, #50e3c2 0%, #a8f7de 100%);"></label>
+                            <input type="radio" name="sticky-color" value="purple" id="color-sticky-purple">
+                            <label for="color-sticky-purple" style="background: linear-gradient(135deg, #b19cd9 0%, #d4a5d9 100%);"></label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Create Note</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reminder Notification -->
+    <div class="notification" id="notification">
+        <i class="fas fa-bell"></i>
+        <span id="notification-text"></span>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
